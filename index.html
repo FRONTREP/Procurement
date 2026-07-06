@@ -501,7 +501,10 @@
   async function sbRequestPasswordRecovery(username){
     const email = await sbGetEmailByUsername(username);
     if(!email){ throw new Error('Usuário não encontrado.'); }
-    await sbAuthRequest('recover', { email });
+    // informa explicitamente pra onde voltar — não depender só da "Site URL" do painel,
+    // que em alguns casos o Supabase ignora (bug conhecido)
+    const redirectTo = window.location.origin + window.location.pathname;
+    await sbAuthRequest(`recover?redirect_to=${encodeURIComponent(redirectTo)}`, { email });
     return true;
   }
 
